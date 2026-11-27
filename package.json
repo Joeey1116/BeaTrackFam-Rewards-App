@@ -1,10 +1,12 @@
 {
   "dependencies": {
+    "@expo/metro-runtime": "57.0.18",
     "@expo/ui": "~57.0.0",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.39.0",
     "expo": "~57.0.26",
+    "expo-asset": "~57.0.21",
     "expo-blur": "~57.0.3",
     "expo-build-properties": "~57.0.22",
     "expo-clipboard": "~57.0.0",
@@ -31,7 +33,10 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@react-native-community/cli": "^20.2.0",
+    "@react-native/metro-config": "^0.86.3",
     "@types/react": "~19.2.0",
+    "react-native-macos": "^0.83.0",
     "typescript": "~6.0.3"
   },
   "main": "expo-router/entry",
@@ -40,6 +45,7 @@
   "scripts": {
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "run:macos": "react-native run-macos",
     "start": "expo start",
     "web": "expo start --web"
   },
