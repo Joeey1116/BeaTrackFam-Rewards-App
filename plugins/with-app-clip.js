@@ -36,7 +36,7 @@
  *     command would force the main app's profile onto the clip and fail.
  *     The plugin therefore sets the profile per target, Release only
  *     (Debug keeps automatic signing so local dev builds still work):
- *       main app → "BeaTrackFam Rewards App Store" (existing profile)
+ *       main app → "BeaTrackFam Rewards" (existing profile)
  *       clip     → "BeaTrackFam Rewards App Clip" (Joey must create
  *                   this profile in the Apple Developer portal first)
  *     The workflow's archive step must NOT pass PROVISIONING_PROFILE_SPECIFIER
@@ -69,7 +69,7 @@ const path = require('path');
 const CLIP_TARGET_NAME = 'BeaTrackFamRewardsClip';
 const CLIP_BUNDLE_ID = 'com.beatrackfaminc.rewards.BeaTrackFamRewards';
 const CLIP_PROFILE = 'BeaTrackFam Rewards App Clip';
-const MAIN_PROFILE = 'BeaTrackFam Rewards App Store';
+const MAIN_PROFILE = 'BeaTrackFam Rewards';
 const MAIN_TARGET_NAME = 'BeaTrackFamRewards';
 const CLIP_DIR_NAME = 'BeaTrackFamRewardsClip';
 const CLIP_PRODUCT_TYPE = 'com.apple.product-type.application.on-demand-install-capable';

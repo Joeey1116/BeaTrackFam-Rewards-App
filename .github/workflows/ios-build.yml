@@ -178,7 +178,7 @@ jobs:
         # target at prebuild and embeds it in the main app (Embed App Clips
         # phase), so this archive builds the clip too. Each target carries
         # its own PROVISIONING_PROFILE_SPECIFIER in the project (Release):
-        # main app "BeaTrackFam Rewards App Store", clip
+        # main app "BeaTrackFam Rewards", clip
         # "BeaTrackFam Rewards App Clip" — do NOT pass
         # PROVISIONING_PROFILE_SPECIFIER on the command line: it would
         # apply to every target and force the main profile onto the clip.
@@ -249,7 +249,7 @@ jobs:
             <key>provisioningProfiles</key>
             <dict>
               <key>com.beatrackfaminc.rewards</key>
-              <string>BeaTrackFam Rewards App Store</string>
+              <string>BeaTrackFam Rewards</string>
               <key>com.beatrackfaminc.rewards.BeaTrackFamRewards</key>
               <string>BeaTrackFam Rewards App Clip</string>
             </dict>
