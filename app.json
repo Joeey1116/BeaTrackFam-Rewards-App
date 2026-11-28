@@ -7,7 +7,7 @@
       },
       "package": "com.beatrackfaminc.rewards",
       "permissions": [],
-      "versionCode": 2005,
+      "versionCode": 4000,
       "blockedPermissions": [
         "com.google.android.gms.permission.AD_ID"
       ]
@@ -19,7 +19,7 @@
     },
     "icon": "./assets/icon.png",
     "ios": {
-      "buildNumber": "2005",
+      "buildNumber": "4000",
       "bundleIdentifier": "com.beatrackfaminc.rewards",
       "deploymentTarget": "16.4",
       "infoPlist": {
@@ -92,7 +92,7 @@
     "scheme": "beatrackfamrewards",
     "slug": "beatrackfam-rewards",
     "userInterfaceStyle": "dark",
-    "version": "3.0",
+    "version": "4.0",
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
