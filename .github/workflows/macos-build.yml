@@ -82,7 +82,7 @@ env:
 jobs:
   build-macos:
     name: Archive BeaTrackFam Rewards macOS (Release)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
 
     steps:
@@ -102,7 +102,7 @@ jobs:
 
       - name: Select the newest Xcode on the runner
         run: |
-          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          XC="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
           if [ -z "$XC" ]; then XC="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"; fi
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"

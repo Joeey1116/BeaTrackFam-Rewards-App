@@ -47,7 +47,7 @@ permissions:
 jobs:
   build-ipa:
     name: Archive BeaTrackFam Rewards (Release)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
 
     steps:
@@ -63,10 +63,10 @@ jobs:
 
       - name: Select the newest Xcode on the runner
         # Newest is deliberate: the app stays on latest everything, and
-        # since Apr 28, 2026 App Store Connect uploads require Xcode 26 /
-        # iOS 26 SDK.
+        # from April 2027 App Store Connect uploads require Xcode 27 /
+        # iOS 27 SDK.
         run: |
-          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          XC="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
           if [ -z "$XC" ]; then XC="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"; fi
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
