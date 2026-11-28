@@ -125,6 +125,22 @@ function clipBuildSettings(config, isDebug) {
 }
 
 function withAppClip(config) {
+  // tvOS rollout (Nov 27, 2026): App Clips are iOS-only. When the
+  // @react-native-tvos/config-tv plugin converts the ios/ project for a
+  // tvOS build (EXPO_TV=1, set only by .github/workflows/tvos-build.yml),
+  // this plugin must be a complete no-op: no clip files, no clip target,
+  // no per-target profile changes — config-tv rewrites EVERY target in
+  // the project for tvOS, and a clip target would be converted/broken.
+  // The same applies to the app's widget/Live-Activity machinery
+  // (expo-widgets): it is JS-only here (lazy imports in
+  // lib/liveActivity.ts, no native widget target plugin), so there is
+  // no widget target to guard — the tvOS prebuild check verifies zero
+  // clip/widget targets in the generated project. With EXPO_TV unset
+  // (every iOS/Android/macOS/web build), behavior is byte-for-byte what
+  // it was before this guard existed.
+  if (process.env.EXPO_TV === '1' || process.env.EXPO_TV === 'true') {
+    return config;
+  }
   // 1. Copy the checked-in clip sources into the generated ios/ tree.
   config = withDangerousMod(config, [
     'ios',
