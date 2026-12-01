@@ -30,7 +30,7 @@ require File.join(File.dirname(`node --print "require.resolve('expo/package.json
 prepare_react_native_project!
 
 target 'beatrackfam-rewards-macOS' do
-  platform :macos, '14.0'
+  platform :macos, '12.0'
   # Expo modules MUST be wired with use_expo_modules! (Microsoft's
   # react-native-macos "Install Expo modules" guide; same pattern as
   # ios/Podfile). This rollout originally omitted it, assuming the
