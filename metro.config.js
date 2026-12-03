@@ -44,7 +44,35 @@ const RNSCREENS_MACOS_STUB = path.resolve(
   'src/macos-stubs/rnscreens-tabs.tsx',
 );
 
+// tvOS stubs (Dec 3, 2026): when EXPO_TV=1 the bundle being produced IS
+// the tvOS bundle (Metro still calls the platform "ios"). The packages
+// below are iOS-phone-only — their native modules do not exist on tvOS,
+// and expo-notifications' JS barrel eagerly evaluates
+// PushTokenManager.native.js, whose top-level
+// requireNativeModule('ExpoPushTokenManager') threw an UNHANDLED fatal
+// exception at launch and got tvOS 3.0 (2003) rejected (proven by the
+// tvOS simulator diagnostic run). Resolving them to inert stubs keeps
+// their JS out of the tvOS bundle entirely. iOS/Android/macOS builds
+// never set EXPO_TV, so they resolve the real packages untouched.
+const TVOS_MODULE_STUBS = {
+  'expo-notifications': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-notifications.ts',
+  ),
+  'expo-tracking-transparency': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-tracking-transparency.ts',
+  ),
+  'expo-widgets': path.resolve(__dirname, 'src/tvos-stubs/expo-widgets.ts'),
+};
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    process.env.EXPO_TV === '1' &&
+    Object.prototype.hasOwnProperty.call(TVOS_MODULE_STUBS, moduleName)
+  ) {
+    return { type: 'sourceFile', filePath: TVOS_MODULE_STUBS[moduleName] };
+  }
   if (platform === 'macos') {
     if (moduleName === 'react-native') {
       return context.resolveRequest(context, 'react-native-macos', platform);

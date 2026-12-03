@@ -67,6 +67,10 @@ jobs:
           fi
 
       - name: Build the tvOS app for the simulator (Release, unsigned)
+        env:
+          # Same as the real tvOS archive: EXPO_TV=1 makes
+          # metro.config.js stub the iOS-only packages for tvOS.
+          EXPO_TV: '1'
         run: |
           xcodebuild build \
             -workspace ios/BeaTrackFamRewards.xcworkspace \
@@ -111,6 +115,13 @@ jobs:
           tail -60 "$RUNNER_TEMP/sim-stream.log" 2>/dev/null || true
           echo "=================== SHOW LOG (tail) ==================="
           tail -60 "$RUNNER_TEMP/sim-show.log" 2>/dev/null || true
+          echo "=================== VERDICT ==================="
+          if grep -h -q "Terminating app due to uncaught exception\|Unhandled JS Exception" \
+              "$RUNNER_TEMP/sim-stream.log" "$RUNNER_TEMP/sim-show.log" 2>/dev/null; then
+            echo "::error::The app STILL fatals at launch — see the JS ERROR LINES above."
+            exit 1
+          fi
+          echo "APP SURVIVED LAUNCH — no fatal JS exception in the captured log."
 
       - name: Upload the simulator logs
         if: always()

@@ -226,6 +226,12 @@ jobs:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # The archive's bundle phase runs Metro — EXPO_TV=1 is what
+          # makes metro.config.js resolve the iOS-only packages
+          # (expo-notifications et al.) to the inert tvOS stubs. Without
+          # it the tvOS bundle ships the real expo-notifications barrel,
+          # which fatals at launch (Dec 3, 2026 diagnosis).
+          EXPO_TV: '1'
         run: |
           xcodebuild archive \
             -workspace ios/BeaTrackFamRewards.xcworkspace \
