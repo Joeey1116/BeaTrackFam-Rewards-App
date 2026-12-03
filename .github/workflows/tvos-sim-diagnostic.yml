@@ -1,0 +1,124 @@
+name: Diagnose tvOS launch (Simulator)
+
+# One-off diagnostic (Dec 3, 2026): the tvOS 3.0 build (2003) was rejected
+# for a fatal JavaScript error at launch, but Apple's .ips logs do not
+# include the JS error text. This workflow builds the SAME tvOS project
+# (EXPO_TV=1 prebuild, Release, embedded JS bundle) for the tvOS
+# SIMULATOR — no signing needed — boots an Apple TV simulator, launches
+# the app, and captures the simulator log, where ExceptionsManager prints
+# the exact "Unhandled JS Exception: ..." line. Read-only diagnosis: it
+# uploads nothing to App Store Connect and changes no version numbers.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    name: Run Rewards tvOS in the simulator and capture the launch error
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Select the newest Xcode on the runner
+        run: |
+          XC="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$XC" ]; then XC="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"; fi
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci --legacy-peer-deps
+        env:
+          EXPO_NO_TELEMETRY: '1'
+
+      - name: Load Supabase config from eas.json
+        run: |
+          URL="$(python3 -c "import json; print(json.load(open('eas.json'))['build']['production']['env']['EXPO_PUBLIC_SUPABASE_URL'])")"
+          KEY="$(python3 -c "import json; print(json.load(open('eas.json'))['build']['production']['env']['EXPO_PUBLIC_SUPABASE_ANON_KEY'])")"
+          echo "EXPO_PUBLIC_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+
+      - name: Generate the native project for tvOS (expo prebuild)
+        run: npx expo prebuild -p ios --no-install
+        env:
+          EXPO_TV: '1'
+          EXPO_NO_TELEMETRY: '1'
+
+      - name: Install CocoaPods (tvOS target)
+        working-directory: ios
+        run: pod install
+
+      - name: Make sure a tvOS simulator runtime exists
+        run: |
+          xcrun simctl list runtimes
+          if ! xcrun simctl list runtimes | grep -q "tvOS"; then
+            echo "No tvOS runtime on this runner — downloading (one-off, slow)."
+            xcodebuild -downloadPlatform tvOS
+            xcrun simctl list runtimes
+          fi
+
+      - name: Build the tvOS app for the simulator (Release, unsigned)
+        run: |
+          xcodebuild build \
+            -workspace ios/BeaTrackFamRewards.xcworkspace \
+            -scheme BeaTrackFamRewards \
+            -configuration Release \
+            -destination 'generic/platform=tvOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Boot an Apple TV simulator, launch the app, capture the log
+        run: |
+          UDID="$(xcrun simctl list devices available | awk '/-- tvOS/{tvos=1} /Apple TV/{if (tvos) {print}}' | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1)"
+          if [ -z "$UDID" ]; then
+            echo "::error::No available Apple TV simulator device found."
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP="$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name '*.app' | head -1)"
+          echo "App bundle: $APP"
+          xcrun simctl install "$UDID" "$APP"
+          # Stream the app's log while it launches.
+          xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+            --predicate 'process == "BeaTrackFamRewards"' > "$RUNNER_TEMP/sim-stream.log" 2>&1 &
+          LOGPID=$!
+          sleep 2
+          echo "Launching com.beatrackfaminc.rewards ..."
+          xcrun simctl launch "$UDID" com.beatrackfaminc.rewards || true
+          sleep 20
+          kill $LOGPID || true
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact \
+            --predicate 'process == "BeaTrackFamRewards"' > "$RUNNER_TEMP/sim-show.log" 2>&1 || true
+          find "$HOME/Library/Logs/DiagnosticReports" -name '*Rewards*' -mmin -15 \
+            -exec cp {} "$RUNNER_TEMP/" \; 2>/dev/null || true
+          echo "=================== JS ERROR LINES ==================="
+          grep -h -i -A4 -B2 "Unhandled JS Exception\|reportFatal\|RCTFatal\|Fatal JS\|Exception:" \
+            "$RUNNER_TEMP/sim-stream.log" "$RUNNER_TEMP/sim-show.log" 2>/dev/null | head -120 || true
+          echo "=================== STREAM LOG (tail) ==================="
+          tail -60 "$RUNNER_TEMP/sim-stream.log" 2>/dev/null || true
+          echo "=================== SHOW LOG (tail) ==================="
+          tail -60 "$RUNNER_TEMP/sim-show.log" 2>/dev/null || true
+
+      - name: Upload the simulator logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvos-sim-diagnostic-logs
+          path: |
+            ${{ runner.temp }}/sim-stream.log
+            ${{ runner.temp }}/sim-show.log
+            ${{ runner.temp }}/*.ips
+          if-no-files-found: ignore
