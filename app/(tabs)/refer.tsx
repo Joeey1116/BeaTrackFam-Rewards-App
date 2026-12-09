@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Screen } from '../../components/Screen';
@@ -14,6 +14,9 @@ export default function Refer() {
   // fallback only covers the instant before the guard redirects.
   const { userId } = useAuth();
   const uid = userId ?? '';
+  // Apple TV has no clipboard or share sheet — copy/share are guarded
+  // below and the buttons are hidden there.
+  const isTV = (Platform as unknown as { isTV?: boolean }).isTV ?? false;
 
   const refresh = useCallback(async () => {
     try {
@@ -37,6 +40,10 @@ export default function Refer() {
   );
 
   const copyCode = async () => {
+    if (isTV) {
+      Alert.alert('Not available on Apple TV', 'Copy is not available on Apple TV.');
+      return;
+    }
     if (profile?.referralCode) {
       await Clipboard.setStringAsync(profile.referralCode);
       Alert.alert('Copied', 'Your referral code is on the clipboard.');
@@ -44,6 +51,8 @@ export default function Refer() {
   };
 
   const share = async () => {
+    // No share sheet on Apple TV.
+    if (isTV) return;
     if (!profile?.referralCode) return;
     try {
       await Share.share({
@@ -79,12 +88,19 @@ export default function Refer() {
         </Text>
       </View>
 
-      <TouchableOpacity style={styles.primary} onPress={share} activeOpacity={0.8}>
-        <Text style={styles.primaryText}>SHARE MY CODE</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.secondary} onPress={copyCode} activeOpacity={0.8}>
-        <Text style={styles.secondaryText}>COPY CODE</Text>
-      </TouchableOpacity>
+      {!isTV && (
+        <>
+          <TouchableOpacity style={styles.primary} onPress={share} activeOpacity={0.8}>
+            <Text style={styles.primaryText}>SHARE MY CODE</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.secondary} onPress={copyCode} activeOpacity={0.8}>
+            <Text style={styles.secondaryText}>COPY CODE</Text>
+          </TouchableOpacity>
+        </>
+      )}
+      {isTV && (
+        <Text style={styles.fine}>On Apple TV, read your code off the screen and enter it on your phone.</Text>
+      )}
 
       <View style={styles.countCard}>
         <Text style={styles.countNumber}>{profile?.referredCount ?? 0}</Text>

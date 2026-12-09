@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Screen } from '../../components/Screen';
@@ -37,6 +37,9 @@ export default function Rewards() {
   // fallback only covers the instant before the guard redirects.
   const { userId } = useAuth();
   const uid = userId ?? '';
+  // Apple TV has no clipboard — copy is guarded in copyCode and the
+  // COPY CODE button is hidden there.
+  const isTV = (Platform as unknown as { isTV?: boolean }).isTV ?? false;
 
   const refresh = useCallback(async () => {
     try {
@@ -118,6 +121,10 @@ export default function Rewards() {
   };
 
   const copyCode = async (value: string) => {
+    if (isTV) {
+      Alert.alert('Not available on Apple TV', 'Copy is not available on Apple TV.');
+      return;
+    }
     await Clipboard.setStringAsync(value);
     Alert.alert('Copied', 'Your code is on the clipboard.');
   };
@@ -185,9 +192,11 @@ export default function Rewards() {
                 : ' It lives under MY CODES below — it is not going anywhere.'}
             </Text>
             <Text style={styles.modalCode}>{code}</Text>
-            <TouchableOpacity style={styles.primary} onPress={() => code && copyCode(code)} activeOpacity={0.8}>
-              <Text style={styles.primaryText}>COPY CODE</Text>
-            </TouchableOpacity>
+            {!isTV && (
+              <TouchableOpacity style={styles.primary} onPress={() => code && copyCode(code)} activeOpacity={0.8}>
+                <Text style={styles.primaryText}>COPY CODE</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity style={styles.secondary} onPress={() => setCode(null)} activeOpacity={0.8}>
               <Text style={styles.secondaryText}>Done</Text>
             </TouchableOpacity>

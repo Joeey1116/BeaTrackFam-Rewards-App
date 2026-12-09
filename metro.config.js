@@ -51,10 +51,17 @@ const RNSCREENS_MACOS_STUB = path.resolve(
 // PushTokenManager.native.js, whose top-level
 // requireNativeModule('ExpoPushTokenManager') threw an UNHANDLED fatal
 // exception at launch and got tvOS 3.0 (2003) rejected (proven by the
-// tvOS simulator diagnostic run). Resolving them to inert stubs keeps
+// tvOS simulator diagnostic run). Dec 9, 2026: expo-clipboard added —
+// same eager requireNativeModule fatal, but on first navigation to the
+// Rewards/Refer tabs (both statically import it), which got tvOS 4.0.0
+// (4000) rejected 2.1(a). Resolving them to inert stubs keeps
 // their JS out of the tvOS bundle entirely. iOS/Android/macOS builds
 // never set EXPO_TV, so they resolve the real packages untouched.
 const TVOS_MODULE_STUBS = {
+  'expo-clipboard': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-clipboard.ts',
+  ),
   'expo-notifications': path.resolve(
     __dirname,
     'src/tvos-stubs/expo-notifications.ts',
