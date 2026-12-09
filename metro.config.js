@@ -66,10 +66,6 @@ const TVOS_MODULE_STUBS = {
     __dirname,
     'src/tvos-stubs/expo-notifications.ts',
   ),
-  'expo-tracking-transparency': path.resolve(
-    __dirname,
-    'src/tvos-stubs/expo-tracking-transparency.ts',
-  ),
   'expo-widgets': path.resolve(__dirname, 'src/tvos-stubs/expo-widgets.ts'),
 };
 

@@ -215,39 +215,6 @@ export default function ProfileScreen() {
     }
   };
 
-  const [trackingStatus, setTrackingStatus] = useState<string | null>(null);
-
-  const checkTracking = async () => {
-    try {
-      const { getTrackingPermissionsAsync } = await import('expo-tracking-transparency');
-      const { status } = await getTrackingPermissionsAsync();
-      setTrackingStatus(status);
-    } catch {
-      setTrackingStatus('unavailable');
-    }
-  };
-
-  useEffect(() => {
-    checkTracking();
-  }, []);
-
-  const requestTracking = async () => {
-    // We run zero ads and zero third-party tracking SDKs, so this prompt
-    // only ever fires when YOU tap this row. Nothing is tracked otherwise.
-    try {
-      const { requestTrackingPermissionsAsync } = await import('expo-tracking-transparency');
-      const { status } = await requestTrackingPermissionsAsync();
-      setTrackingStatus(status);
-      Alert.alert(
-        status === 'granted' ? 'All set.' : 'No problem.',
-        status === 'granted'
-          ? 'You allowed tracking. You can change this anytime in Settings.'
-          : 'Tracking stays off. Nothing about the app changes.',
-      );
-    } catch {
-      Alert.alert('Hmm', 'Could not open the tracking prompt on this device.');
-    }
-  };
 
   if (loading) {
     return (
@@ -337,15 +304,6 @@ export default function ProfileScreen() {
         <Text style={styles.hint}>
           Reward drops, points milestones, and referral alerts. Manage anytime in your phone settings.
         </Text>
-        <Text style={styles.cardLabel}>APP TRACKING</Text>
-        <Text style={styles.hint}>
-          We run no ads and no third-party tracking SDKs. This stays off unless you turn it on.
-        </Text>
-        <TouchableOpacity style={styles.secondary} onPress={requestTracking} activeOpacity={0.8}>
-          <Text style={styles.secondaryText}>
-            {trackingStatus === 'granted' ? 'TRACKING: ON' : 'ALLOW TRACKING'}
-          </Text>
-        </TouchableOpacity>
         <Text style={styles.cardLabel}>PRIVACY POLICY</Text>
         <Text style={styles.hint}>
           What we collect, how we use it, and the choices you have — the full policy, right here in

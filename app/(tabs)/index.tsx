@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { PointsCard } from '../../components/PointsCard';
@@ -135,42 +135,12 @@ export default function Home() {
     if (loading) return;
     hasSeenPushPrompt().then((seen) => {
       if (!seen) {
-        // Slight delay so this doesn't collide with the ATT prompt.
+        // Slight delay so the prompt doesn't fire mid-render.
         setTimeout(() => setShowPushPrompt(true), 4000);
       }
     });
   }, [loading]);
 
-  // App Tracking Transparency: ask once on launch, after a short delay so
-  // the prompt doesn't fire mid-render or collide with the push explainer.
-  // Never on Apple TV — there is no ATT prompt or advertising identifier
-  // on tvOS, so asking is impossible by platform design.
-  useEffect(() => {
-    if (loading) return;
-    if ((Platform as unknown as { isTV?: boolean }).isTV) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { default: AsyncStorage } = await import(
-          '@react-native-async-storage/async-storage'
-        );
-        const seen = await AsyncStorage.getItem('@beatrackfam.attPromptSeen');
-        if (seen || cancelled) return;
-        await new Promise((r) => setTimeout(r, 2000));
-        if (cancelled) return;
-        const { requestTrackingPermissionsAsync } = await import(
-          'expo-tracking-transparency'
-        );
-        await requestTrackingPermissionsAsync();
-        await AsyncStorage.setItem('@beatrackfam.attPromptSeen', '1');
-      } catch {
-        // Tracking stays off — the app works fine without it.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [loading]);
 
   const handlePushChoice = useCallback(async (enable: boolean) => {
     setShowPushPrompt(false);
