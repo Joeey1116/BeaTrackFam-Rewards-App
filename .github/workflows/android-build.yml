@@ -23,6 +23,9 @@ name: Build Android AAB (Rewards)
 # (Joeey1116/BeaTrackFam-Mobile-App/.github/workflows/android-build.yml).
 
 on:
+  push:
+    paths:
+      - '.github/trigger-android-play.txt'
   workflow_dispatch:
     inputs:
       upload_to_play:
@@ -187,7 +190,7 @@ jobs:
       # com.beatrackfaminc.rewards and the PLAY_SERVICE_ACCOUNT_JSON
       # secret (service-account key — never in the repo).
       - name: Upload the AAB to Google Play (production)
-        if: ${{ inputs.upload_to_play }}
+        if: ${{ inputs.upload_to_play || github.event_name == 'push' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -195,6 +198,7 @@ jobs:
           releaseFiles: ${{ steps.ver.outputs.aab_file }}
           tracks: production
           status: completed
+          whatsNewDirectory: distribution/whatsnew
 
       - name: Remove the keystore
         if: always()
